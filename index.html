@@ -1,0 +1,1797 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Classroom Portal</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#121a33;
+      --panel2:#0f1730;
+      --text:#e8ecff;
+      --muted:#a8b0d9;
+      --accent:#7aa2ff;
+      --good:#4ade80;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 12px 30px rgba(0,0,0,.45);
+      --radius:18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background: radial-gradient(1200px 700px at 15% 10%, rgba(122,162,255,.25), transparent 60%),
+                  radial-gradient(900px 500px at 85% 20%, rgba(74,222,128,.18), transparent 55%),
+                  linear-gradient(180deg, #070a14, var(--bg));
+      min-height:100vh;
+    }
+    a{color:var(--accent)}
+    .wrap{max-width:1200px; margin:0 auto; padding:18px;}
+    .topbar{
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+      padding:14px 16px; border:1px solid var(--border); border-radius:var(--radius);
+      background:rgba(18,26,51,.75); backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      position:sticky; top:10px; z-index:50;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      font-weight:700; letter-spacing:.2px;
+    }
+    .dot{
+      width:14px;height:14px;border-radius:50%;
+      background:conic-gradient(from 180deg, var(--accent), rgba(74,222,128,.9), rgba(251,191,36,.9), var(--accent));
+      box-shadow:0 0 20px rgba(122,162,255,.35);
+    }
+    .actions{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+    button, input, select, textarea{
+      font:inherit;
+      color:var(--text);
+      background:rgba(15,23,48,.85);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:10px 12px;
+      outline:none;
+    }
+    button{cursor:pointer}
+    button:hover{border-color: rgba(122,162,255,.45)}
+    button.primary{background:rgba(122,162,255,.2); border-color:rgba(122,162,255,.55)}
+    button.good{background:rgba(74,222,128,.16); border-color:rgba(74,222,128,.55)}
+    button.warn{background:rgba(251,191,36,.14); border-color:rgba(251,191,36,.55)}
+    button.bad{background:rgba(251,113,133,.14); border-color:rgba(251,113,133,.55)}
+    button.ghost{background:transparent}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      border:1px solid var(--border);
+      background:rgba(15,23,48,.55);
+      padding:8px 10px; border-radius:999px; color:var(--muted);
+      font-size:13px;
+    }
+    .grid{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap:14px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns: 1fr}
+    }
+    .panel{
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:rgba(18,26,51,.72);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .panel .hd{
+      padding:14px 14px 10px 14px;
+      border-bottom:1px solid var(--border);
+      background:rgba(15,23,48,.55);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .panel .hd h2{margin:0; font-size:15px; letter-spacing:.2px}
+    .panel .bd{padding:14px}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .row > *{flex:1}
+    .row.tight > *{flex:0}
+    .muted{color:var(--muted)}
+    .small{font-size:13px}
+    .tiny{font-size:12px}
+    .mono{font-family:var(--mono)}
+    .divider{height:1px;background:var(--border); margin:12px 0}
+
+    .tabs{display:flex; gap:8px; flex-wrap:wrap}
+    .tab{
+      padding:10px 12px; border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(15,23,48,.35);
+      color:var(--muted);
+      cursor:pointer;
+    }
+    .tab.active{
+      background:rgba(122,162,255,.18);
+      border-color:rgba(122,162,255,.55);
+      color:var(--text);
+    }
+
+    .studentCard{
+      display:flex; gap:10px; align-items:center;
+      padding:10px; border-radius:14px;
+      border:1px solid var(--border);
+      background:rgba(15,23,48,.55);
+      margin-bottom:10px;
+      cursor:pointer;
+    }
+    .studentCard:hover{border-color:rgba(122,162,255,.45)}
+    .avatar{
+      width:42px; height:42px; border-radius:12px;
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      overflow:hidden;
+      display:grid; place-items:center;
+      flex:0 0 auto;
+    }
+    .avatar img{width:100%; height:100%; object-fit:cover}
+    .studentMeta{min-width:0}
+    .studentMeta .name{font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .studentMeta .sub{color:var(--muted); font-size:12px}
+
+    .badge{
+      display:inline-flex; align-items:center;
+      padding:4px 8px; border-radius:999px;
+      font-size:12px;
+      border:1px solid var(--border);
+      color:var(--muted);
+      background:rgba(15,23,48,.45);
+      gap:6px;
+    }
+    .badge.good{border-color:rgba(74,222,128,.55); color:rgba(74,222,128,.95)}
+    .badge.warn{border-color:rgba(251,191,36,.55); color:rgba(251,191,36,.95)}
+    .badge.bad{border-color:rgba(251,113,133,.55); color:rgba(251,113,133,.95)}
+
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      overflow:hidden;
+      border:1px solid var(--border);
+      border-radius:16px;
+      background:rgba(15,23,48,.35);
+    }
+    th, td{
+      padding:10px 10px;
+      border-bottom:1px solid var(--border);
+      vertical-align:top;
+      font-size:13px;
+    }
+    th{
+      text-align:left;
+      color:var(--muted);
+      font-weight:600;
+      background:rgba(15,23,48,.55);
+    }
+    tr:last-child td{border-bottom:none}
+    td input[type="number"]{width:92px}
+    td input[type="text"]{width:100%}
+    .right{text-align:right}
+    .center{text-align:center}
+
+    .twoCol{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width: 900px){
+      .twoCol{grid-template-columns: 1fr}
+    }
+
+    /* Seating chart */
+    .seatingWrap{
+      display:grid; gap:10px;
+      grid-template-columns: 240px 1fr;
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      .seatingWrap{grid-template-columns: 1fr}
+    }
+    .seatPalette{
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:12px;
+      background:rgba(15,23,48,.40);
+    }
+    .seatStage{
+      position:relative;
+      height:520px;
+      border:1px solid var(--border);
+      border-radius:16px;
+      background:
+        linear-gradient(0deg, rgba(255,255,255,.04), rgba(255,255,255,0)),
+        rgba(15,23,48,.30);
+      overflow:hidden;
+    }
+    .desk{
+      position:absolute;
+      min-width:120px;
+      padding:10px 10px;
+      border-radius:14px;
+      border:1px solid rgba(251,191,36,.55);
+      background:rgba(251,191,36,.12);
+      color:rgba(251,191,36,.95);
+      font-weight:700;
+      cursor:grab;
+      user-select:none;
+      box-shadow: 0 10px 24px rgba(0,0,0,.35);
+    }
+    .seat{
+      position:absolute;
+      width:140px;
+      padding:10px;
+      border-radius:14px;
+      border:1px solid rgba(122,162,255,.45);
+      background:rgba(122,162,255,.10);
+      cursor:grab;
+      user-select:none;
+      box-shadow: 0 10px 24px rgba(0,0,0,.35);
+      display:flex; gap:10px; align-items:center;
+    }
+    .seat .miniAva{
+      width:34px;height:34px;border-radius:12px;
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      overflow:hidden; flex:0 0 auto;
+    }
+    .seat .miniAva img{width:100%;height:100%;object-fit:cover}
+    .seat .nm{font-weight:700; font-size:13px; line-height:1.1}
+    .seat .id{font-size:11px; color:var(--muted)}
+    .hint{color:var(--muted); font-size:12px}
+
+    /* Modal */
+    .modalBg{
+      position:fixed; inset:0;
+      background:rgba(0,0,0,.55);
+      display:none;
+      align-items:center; justify-content:center;
+      z-index:999;
+      padding:18px;
+    }
+    .modal{
+      width:min(980px, 100%);
+      border:1px solid var(--border);
+      border-radius:20px;
+      background:rgba(18,26,51,.92);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .modal .hd{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 14px;
+      border-bottom:1px solid var(--border);
+      background:rgba(15,23,48,.55);
+    }
+    .modal .hd h3{margin:0; font-size:15px}
+    .modal .bd{padding:14px}
+    .modalBg.show{display:flex}
+
+    /* Login */
+    .loginWrap{
+      max-width:520px;
+      margin:60px auto;
+      padding:18px;
+    }
+    .loginCard{
+      border:1px solid var(--border);
+      border-radius:22px;
+      background:rgba(18,26,51,.82);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .loginCard .hd{
+      padding:16px; border-bottom:1px solid var(--border);
+      background:rgba(15,23,48,.55);
+    }
+    .loginCard .bd{padding:16px}
+    .status{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    }
+
+    /* Print */
+    @media print{
+      body{background:white; color:black}
+      .topbar, .panel:not(.printable), .modalBg{display:none !important}
+      .printArea{
+        display:block !important;
+        padding:0 !important;
+        margin:0 !important;
+        max-width:none !important;
+      }
+      .rc{
+        page-break-inside: avoid;
+        border:1px solid #ccc;
+        border-radius:12px;
+        padding:14px;
+        margin:0 0 12px 0;
+      }
+      .rc h1,.rc h2,.rc h3{margin:0 0 6px 0}
+      .rc .muted{color:#555}
+      table{border-color:#ccc; background:white}
+      th,td{border-bottom:1px solid #ddd}
+      th{background:#f6f6f6; color:#333}
+      button{display:none}
+    }
+    .printArea{display:none}
+  </style>
+</head>
+<body>
+  <!-- LOGIN -->
+  <div id="loginView" class="loginWrap">
+    <div class="loginCard">
+      <div class="hd">
+        <div class="brand"><div class="dot"></div><div>Classroom Portal</div></div>
+        <span class="pill mono">local-only • no server</span>
+      </div>
+      <div class="bd">
+        <div class="small muted" style="margin-bottom:12px;">
+          Login required. Default credentials: <span class="mono">administrator / 1234</span>
+        </div>
+        <div class="row">
+          <div>
+            <label class="tiny muted">Username</label>
+            <input id="loginUser" type="text" placeholder="administrator" />
+          </div>
+          <div>
+            <label class="tiny muted">Password</label>
+            <input id="loginPass" type="password" placeholder="1234" />
+          </div>
+        </div>
+        <div class="row tight" style="margin-top:12px;">
+          <button class="primary" id="btnLogin">Login</button>
+          <button class="ghost" id="btnResetApp" title="Clears all saved data">Reset App Data</button>
+        </div>
+        <div id="loginMsg" class="small" style="margin-top:10px; color:rgba(251,113,133,.95); display:none;"></div>
+        <div class="divider"></div>
+        <div class="small muted">
+          Extra ideas included: JSON export/import backups, student notes on report cards, weighted assignments, quick student search, bulk attendance marking.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="appView" style="display:none;">
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <div class="dot"></div>
+          <div>
+            <div style="font-weight:800">Classroom Portal</div>
+            <div class="tiny muted">Grades • Attendance • Seating • Reports</div>
+          </div>
+        </div>
+        <div class="actions">
+          <span class="pill"><span class="mono" id="saveState">Saved</span></span>
+          <button class="ghost" id="btnExport">Export JSON</button>
+          <button class="ghost" id="btnImport">Import JSON</button>
+          <button class="ghost" id="btnLogout">Logout</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <!-- LEFT: STUDENTS -->
+        <div class="panel">
+          <div class="hd">
+            <h2>Students</h2>
+            <button class="primary" id="btnAddStudent">+ Add</button>
+          </div>
+          <div class="bd">
+            <input id="studentSearch" type="text" placeholder="Search students…" />
+            <div class="divider"></div>
+            <div id="studentList"></div>
+            <div class="small muted">Tip: click a student to manage grades/attendance/report card.</div>
+          </div>
+        </div>
+
+        <!-- RIGHT: MAIN -->
+        <div class="panel">
+          <div class="hd">
+            <div class="tabs" id="tabs">
+              <div class="tab active" data-tab="grades">Grades</div>
+              <div class="tab" data-tab="attendance">Attendance</div>
+              <div class="tab" data-tab="reports">Report Cards</div>
+              <div class="tab" data-tab="seating">Seating Chart</div>
+              <div class="tab" data-tab="settings">Settings</div>
+            </div>
+            <div class="status">
+              <span id="selStudentBadge" class="badge">No student selected</span>
+              <span id="avgBadge" class="badge">Avg: —</span>
+              <span id="letterBadge" class="badge">Letter: —</span>
+            </div>
+          </div>
+
+          <div class="bd">
+            <!-- GRADES -->
+            <div id="tab-grades">
+              <div class="twoCol">
+                <div class="panel" style="box-shadow:none;">
+                  <div class="hd">
+                    <h2>Assignments</h2>
+                    <button class="primary" id="btnAddAssignment">+ Assignment</button>
+                  </div>
+                  <div class="bd">
+                    <div class="small muted">Assignments are class-wide. Scores are per student.</div>
+                    <div id="assignmentList" style="margin-top:10px;"></div>
+                  </div>
+                </div>
+
+                <div class="panel" style="box-shadow:none;">
+                  <div class="hd">
+                    <h2>Scores</h2>
+                    <div class="row tight">
+                      <button class="good" id="btnGradeAll" title="Apply the current assignment score to all students">Grade All</button>
+                      <button class="ghost" id="btnClearMissing" title="Set all blank scores for selected student to Missing">Mark Missing</button>
+                    </div>
+                  </div>
+                  <div class="bd">
+                    <div class="small muted">Select a student and an assignment to edit scores. Missing scores don’t count unless you choose so.</div>
+                    <div class="divider"></div>
+                    <div class="row">
+                      <div>
+                        <label class="tiny muted">Selected assignment</label>
+                        <select id="selAssignment"></select>
+                      </div>
+                      <div>
+                        <label class="tiny muted">Weight (optional)</label>
+                        <input id="assignmentWeight" type="number" min="0" step="0.1" placeholder="1.0" />
+                      </div>
+                    </div>
+                    <div class="row" style="margin-top:10px;">
+                      <div>
+                        <label class="tiny muted">Max points</label>
+                        <input id="assignmentMax" type="number" min="1" step="1" />
+                      </div>
+                      <div>
+                        <label class="tiny muted">Score for selected student</label>
+                        <input id="studentScore" type="number" min="0" step="0.5" />
+                      </div>
+                    </div>
+                    <div class="row tight" style="margin-top:10px;">
+                      <button class="primary" id="btnSaveScore">Save Score</button>
+                      <button class="ghost" id="btnSetMissing">Set Missing</button>
+                      <button class="bad" id="btnDeleteAssignment">Delete Assignment</button>
+                    </div>
+                    <div class="divider"></div>
+                    <div id="scoreTableWrap"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ATTENDANCE -->
+            <div id="tab-attendance" style="display:none;">
+              <div class="row">
+                <div>
+                  <label class="tiny muted">Date</label>
+                  <input id="attDate" type="date" />
+                </div>
+                <div>
+                  <label class="tiny muted">Bulk mark all students</label>
+                  <select id="attBulk">
+                    <option value="">—</option>
+                    <option value="P">Present</option>
+                    <option value="A">Absent</option>
+                    <option value="T">Tardy</option>
+                  </select>
+                </div>
+                <div class="row tight" style="align-items:flex-end;">
+                  <button class="primary" id="btnApplyBulk">Apply Bulk</button>
+                  <button class="ghost" id="btnToday">Today</button>
+                </div>
+              </div>
+              <div class="divider"></div>
+              <div id="attendanceTableWrap"></div>
+              <div class="hint">Attendance codes: <b>P</b>resent, <b>A</b>bsent, <b>T</b>ardy. Click to cycle.</div>
+            </div>
+
+            <!-- REPORTS -->
+            <div id="tab-reports" style="display:none;">
+              <div class="row tight">
+                <button class="primary" id="btnPrintSelected">Print Selected Student</button>
+                <button class="ghost" id="btnPrintAll">Print All Students</button>
+              </div>
+              <div class="divider"></div>
+              <div class="twoCol">
+                <div>
+                  <div class="small muted">Teacher notes (shown on report card)</div>
+                  <textarea id="teacherNotes" rows="7" placeholder="Notes for selected student…"></textarea>
+                  <div class="row tight" style="margin-top:10px;">
+                    <button class="primary" id="btnSaveNotes">Save Notes</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="small muted">Preview (selected student)</div>
+                  <div id="reportPreview"></div>
+                </div>
+              </div>
+              <div class="printArea" id="printArea"></div>
+            </div>
+
+            <!-- SEATING -->
+            <div id="tab-seating" style="display:none;">
+              <div class="seatingWrap">
+                <div class="seatPalette">
+                  <div class="small muted">Drag items onto the chart.</div>
+                  <div class="divider"></div>
+                  <button class="primary" id="btnSeatAuto">Auto-place Students</button>
+                  <button class="ghost" id="btnSeatReset">Reset Layout</button>
+                  <div class="divider"></div>
+                  <div class="hint">Tip: Teacher desk is included and draggable too.</div>
+                  <div class="divider"></div>
+                  <div class="small muted">Students in room:</div>
+                  <div id="seatRoster" style="margin-top:10px;"></div>
+                </div>
+                <div>
+                  <div class="seatStage" id="seatStage"></div>
+                  <div class="hint" style="margin-top:8px;">Drag to move. Positions save automatically.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SETTINGS -->
+            <div id="tab-settings" style="display:none;">
+              <div class="twoCol">
+                <div class="panel" style="box-shadow:none;">
+                  <div class="hd"><h2>Grading Scale</h2></div>
+                  <div class="bd">
+                    <div class="small muted">Default scale (editable):</div>
+                    <div class="divider"></div>
+                    <div class="row">
+                      <div>
+                        <label class="tiny muted">A ≥</label>
+                        <input id="scaleA" type="number" min="0" max="100" step="1" />
+                      </div>
+                      <div>
+                        <label class="tiny muted">B ≥</label>
+                        <input id="scaleB" type="number" min="0" max="100" step="1" />
+                      </div>
+                      <div>
+                        <label class="tiny muted">C ≥</label>
+                        <input id="scaleC" type="number" min="0" max="100" step="1" />
+                      </div>
+                      <div>
+                        <label class="tiny muted">D ≥</label>
+                        <input id="scaleD" type="number" min="0" max="100" step="1" />
+                      </div>
+                    </div>
+                    <div class="row tight" style="margin-top:10px;">
+                      <button class="primary" id="btnSaveScale">Save Scale</button>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="hint">Anything below D is an F.</div>
+                  </div>
+                </div>
+
+                <div class="panel" style="box-shadow:none;">
+                  <div class="hd"><h2>Options</h2></div>
+                  <div class="bd">
+                    <label class="row tight" style="gap:10px; align-items:center;">
+                      <input id="optCountMissingAsZero" type="checkbox" style="width:18px;height:18px" />
+                      <span class="small">Count missing scores as zero (affects averages)</span>
+                    </label>
+                    <div class="divider"></div>
+                    <div class="row tight">
+                      <button class="bad" id="btnWipeData">Wipe All Data</button>
+                    </div>
+                    <div class="small muted" style="margin-top:10px;">
+                      This app stores everything locally in your browser (localStorage). Use Export JSON for backups.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- bd -->
+        </div><!-- panel -->
+      </div><!-- grid -->
+    </div><!-- wrap -->
+  </div><!-- appView -->
+
+  <!-- STUDENT MODAL -->
+  <div id="studentModalBg" class="modalBg" aria-hidden="true">
+    <div class="modal">
+      <div class="hd">
+        <h3 id="studentModalTitle">Student</h3>
+        <button class="ghost" id="btnCloseStudentModal">✕</button>
+      </div>
+      <div class="bd">
+        <div class="twoCol">
+          <div>
+            <label class="tiny muted">Full name</label>
+            <input id="stuName" type="text" placeholder="Jane Doe" />
+          </div>
+          <div>
+            <label class="tiny muted">Student ID</label>
+            <input id="stuId" type="text" placeholder="S-1001" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <div>
+            <label class="tiny muted">Profile picture</label>
+            <input id="stuPic" type="file" accept="image/*" />
+            <div class="tiny muted" style="margin-top:6px;">Stored locally (data URL). Keep images modest to avoid storage limits.</div>
+          </div>
+          <div>
+            <div class="tiny muted">Preview</div>
+            <div class="avatar" style="width:64px;height:64px;border-radius:16px;" id="stuPicPreview"></div>
+          </div>
+        </div>
+        <div class="row tight" style="margin-top:12px;">
+          <button class="primary" id="btnSaveStudent">Save</button>
+          <button class="bad" id="btnDeleteStudent">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // ---------- STORAGE ----------
+  const KEY = "classroom_portal_v1";
+
+  const defaultState = () => ({
+    auth: { loggedIn: false },
+    options: { countMissingAsZero: false },
+    scale: { A: 90, B: 80, C: 70, D: 60 },
+    students: [
+      { id:"S-1001", name:"Avery Johnson", pic:null, notes:"", createdAt: Date.now() },
+      { id:"S-1002", name:"Jordan Lee", pic:null, notes:"", createdAt: Date.now() },
+      { id:"S-1003", name:"Sam Patel", pic:null, notes:"", createdAt: Date.now() },
+    ],
+    assignments: [
+      { id: uid(), title:"Quiz 1", max: 20, weight: 1.0, createdAt: Date.now() },
+      { id: uid(), title:"Homework 1", max: 10, weight: 1.0, createdAt: Date.now() },
+    ],
+    // grades[studentId][assignmentId] = number | null (missing)
+    grades: {},
+    // attendance[dateISO][studentId] = "P"|"A"|"T"
+    attendance: {},
+    seating: {
+      stageW: 0, stageH: 0,
+      teacherDesk: { x: 18, y: 18 },
+      // seats[studentId] = {x,y}
+      seats: {}
+    },
+    ui: {
+      selectedStudentId: null,
+      selectedAssignmentId: null,
+      activeTab: "grades"
+    }
+  });
+
+  let state = load() || defaultState();
+  let saveTimer = null;
+
+  function uid(){
+    return "id_" + Math.random().toString(16).slice(2) + "_" + Date.now().toString(16);
+  }
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(!raw) return null;
+      return JSON.parse(raw);
+    }catch(e){ return null; }
+  }
+
+  function scheduleSave(){
+    setSaveState("Saving…");
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      setSaveState("Saved");
+    }, 250);
+  }
+
+  function setSaveState(text){
+    const el = $("#saveState");
+    if(el) el.textContent = text;
+  }
+
+  // ---------- DOM HELPERS ----------
+  function $(q){ return document.querySelector(q); }
+  function $all(q){ return Array.from(document.querySelectorAll(q)); }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, m => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    }[m]));
+  }
+
+  // ---------- AUTH ----------
+  const LOGIN_USER = "administrator";
+  const LOGIN_PASS = "1234";
+
+  function showLogin(msg=""){
+    $("#appView").style.display = "none";
+    $("#loginView").style.display = "block";
+    $("#loginMsg").style.display = msg ? "block" : "none";
+    $("#loginMsg").textContent = msg;
+  }
+  function showApp(){
+    $("#loginView").style.display = "none";
+    $("#appView").style.display = "block";
+    renderAll();
+  }
+
+  $("#btnLogin").addEventListener("click", () => {
+    const u = ($("#loginUser").value || "").trim();
+    const p = ($("#loginPass").value || "").trim();
+    if(u === LOGIN_USER && p === LOGIN_PASS){
+      state.auth.loggedIn = true;
+      scheduleSave();
+      showApp();
+    } else {
+      showLogin("Nope — try administrator / 1234.");
+    }
+  });
+
+  $("#btnLogout").addEventListener("click", () => {
+    state.auth.loggedIn = false;
+    scheduleSave();
+    showLogin("");
+  });
+
+  $("#btnResetApp").addEventListener("click", () => {
+    if(confirm("Reset ALL saved app data?")){
+      localStorage.removeItem(KEY);
+      state = defaultState();
+      showLogin("App data reset. Login again.");
+    }
+  });
+
+  // ---------- TABS ----------
+  function setTab(tab){
+    state.ui.activeTab = tab;
+    scheduleSave();
+    $all(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
+    ["grades","attendance","reports","seating","settings"].forEach(k => {
+      $("#tab-"+k).style.display = (k===tab) ? "block" : "none";
+    });
+    // tab-specific refresh
+    if(tab === "seating") renderSeating();
+    if(tab === "attendance") renderAttendance();
+    if(tab === "reports") renderReports();
+  }
+
+  $("#tabs").addEventListener("click", (e) => {
+    const t = e.target.closest(".tab");
+    if(!t) return;
+    setTab(t.dataset.tab);
+  });
+
+  // ---------- STUDENTS ----------
+  $("#btnAddStudent").addEventListener("click", () => openStudentModal(null));
+
+  $("#studentSearch").addEventListener("input", () => renderStudents());
+
+  function openStudentModal(studentId){
+    const isEdit = !!studentId;
+    const s = isEdit ? state.students.find(x => x.id === studentId) : { id:"", name:"", pic:null, notes:"" };
+    $("#studentModalTitle").textContent = isEdit ? "Edit Student" : "Add Student";
+    $("#stuName").value = s.name || "";
+    $("#stuId").value = s.id || "";
+    $("#stuPic").value = "";
+    renderPicPreview("#stuPicPreview", s.pic);
+    $("#btnDeleteStudent").style.display = isEdit ? "inline-flex" : "none";
+
+    $("#studentModalBg").classList.add("show");
+    $("#studentModalBg").setAttribute("aria-hidden", "false");
+
+    // temporary modal context
+    $("#studentModalBg").dataset.editing = isEdit ? studentId : "";
+    $("#studentModalBg").dataset.pic = s.pic || "";
+  }
+
+  function closeStudentModal(){
+    $("#studentModalBg").classList.remove("show");
+    $("#studentModalBg").setAttribute("aria-hidden", "true");
+    $("#studentModalBg").dataset.editing = "";
+    $("#studentModalBg").dataset.pic = "";
+  }
+
+  $("#btnCloseStudentModal").addEventListener("click", closeStudentModal);
+  $("#studentModalBg").addEventListener("click", (e) => {
+    if(e.target === $("#studentModalBg")) closeStudentModal();
+  });
+
+  $("#stuPic").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    const dataUrl = await fileToDataUrl(file);
+    $("#studentModalBg").dataset.pic = dataUrl;
+    renderPicPreview("#stuPicPreview", dataUrl);
+  });
+
+  $("#btnSaveStudent").addEventListener("click", () => {
+    const name = ($("#stuName").value || "").trim();
+    const id = ($("#stuId").value || "").trim();
+    const pic = $("#studentModalBg").dataset.pic || null;
+    if(!name || !id){
+      alert("Name and Student ID are required.");
+      return;
+    }
+    const editing = $("#studentModalBg").dataset.editing || "";
+    if(editing){
+      // update existing
+      const s = state.students.find(x => x.id === editing);
+      if(!s) return;
+      // if changing ID, ensure unique and migrate grade/attendance/seating keys
+      if(id !== editing){
+        if(state.students.some(x => x.id === id)) { alert("Student ID must be unique."); return; }
+        migrateStudentId(editing, id);
+        s.id = id;
+      }
+      s.name = name;
+      s.pic = pic || null;
+    } else {
+      if(state.students.some(x => x.id === id)) { alert("Student ID must be unique."); return; }
+      state.students.push({ id, name, pic: pic || null, notes:"", createdAt: Date.now() });
+    }
+    scheduleSave();
+    closeStudentModal();
+    // select new/edited student
+    state.ui.selectedStudentId = id;
+    scheduleSave();
+    renderAll();
+  });
+
+  $("#btnDeleteStudent").addEventListener("click", () => {
+    const editing = $("#studentModalBg").dataset.editing || "";
+    if(!editing) return;
+    const s = state.students.find(x => x.id === editing);
+    if(!s) return;
+    if(!confirm(`Delete student "${s.name}" (${s.id})?`)) return;
+
+    state.students = state.students.filter(x => x.id !== editing);
+    delete state.grades[editing];
+    // remove from attendance
+    Object.keys(state.attendance).forEach(d => { delete state.attendance[d][editing]; });
+    // remove seating
+    delete state.seating.seats[editing];
+    if(state.ui.selectedStudentId === editing) state.ui.selectedStudentId = null;
+
+    scheduleSave();
+    closeStudentModal();
+    renderAll();
+  });
+
+  function migrateStudentId(oldId, newId){
+    // grades
+    if(state.grades[oldId]){
+      state.grades[newId] = state.grades[oldId];
+      delete state.grades[oldId];
+    }
+    // attendance
+    Object.keys(state.attendance).forEach(d => {
+      if(state.attendance[d][oldId]){
+        state.attendance[d][newId] = state.attendance[d][oldId];
+        delete state.attendance[d][oldId];
+      }
+    });
+    // seating
+    if(state.seating.seats[oldId]){
+      state.seating.seats[newId] = state.seating.seats[oldId];
+      delete state.seating.seats[oldId];
+    }
+  }
+
+  function renderPicPreview(sel, dataUrl){
+    const el = $(sel);
+    el.innerHTML = "";
+    if(dataUrl){
+      const img = document.createElement("img");
+      img.src = dataUrl;
+      el.appendChild(img);
+    } else {
+      el.innerHTML = `<span class="muted tiny">No image</span>`;
+    }
+  }
+
+  function renderStudents(){
+    const q = ($("#studentSearch").value || "").trim().toLowerCase();
+    const list = $("#studentList");
+    list.innerHTML = "";
+    const filtered = state.students
+      .slice()
+      .sort((a,b)=> a.name.localeCompare(b.name))
+      .filter(s => !q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q));
+
+    if(!filtered.length){
+      list.innerHTML = `<div class="small muted">No students found.</div>`;
+      return;
+    }
+
+    filtered.forEach(s => {
+      const avg = calcStudentAverage(s.id);
+      const letter = avg == null ? "—" : letterFor(avg);
+      const badgeClass = avg == null ? "" : (avg>=state.scale.A ? "good" : avg>=state.scale.C ? "warn" : "bad");
+
+      const div = document.createElement("div");
+      div.className = "studentCard";
+      div.innerHTML = `
+        <div class="avatar">${s.pic ? `<img alt="" src="${s.pic}">` : `<span class="muted tiny">👤</span>`}</div>
+        <div class="studentMeta">
+          <div class="name">${escapeHtml(s.name)}</div>
+          <div class="sub mono">${escapeHtml(s.id)}</div>
+        </div>
+        <div style="margin-left:auto; display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
+          <span class="badge ${badgeClass}">Avg: ${avg==null ? "—" : avg.toFixed(1)}%</span>
+          <span class="badge ${badgeClass}">Letter: ${letter}</span>
+        </div>
+      `;
+      div.addEventListener("click", () => {
+        state.ui.selectedStudentId = s.id;
+        scheduleSave();
+        renderAll();
+      });
+      div.addEventListener("dblclick", () => openStudentModal(s.id));
+      list.appendChild(div);
+    });
+  }
+
+  // ---------- ASSIGNMENTS & GRADES ----------
+  $("#btnAddAssignment").addEventListener("click", () => {
+    const title = prompt("Assignment title?");
+    if(!title) return;
+    const max = Number(prompt("Max points?", "10"));
+    if(!Number.isFinite(max) || max <= 0) { alert("Max points must be > 0."); return; }
+    const weight = Number(prompt("Weight? (optional, default 1.0)", "1.0"));
+    state.assignments.push({ id: uid(), title: title.trim(), max, weight: Number.isFinite(weight) && weight>0 ? weight : 1.0, createdAt: Date.now() });
+    scheduleSave();
+    // select it
+    state.ui.selectedAssignmentId = state.assignments[state.assignments.length-1].id;
+    scheduleSave();
+    renderAll();
+  });
+
+  $("#btnDeleteAssignment").addEventListener("click", () => {
+    const aId = $("#selAssignment").value;
+    if(!aId) return;
+    const a = state.assignments.find(x => x.id === aId);
+    if(!a) return;
+    if(!confirm(`Delete assignment "${a.title}"? This removes all scores for it.`)) return;
+
+    state.assignments = state.assignments.filter(x => x.id !== aId);
+    // remove scores
+    Object.keys(state.grades).forEach(sid => {
+      if(state.grades[sid]) delete state.grades[sid][aId];
+    });
+
+    // select another
+    state.ui.selectedAssignmentId = state.assignments[0]?.id || null;
+    scheduleSave();
+    renderAll();
+  });
+
+  $("#btnSaveScore").addEventListener("click", () => {
+    const sid = state.ui.selectedStudentId;
+    if(!sid){ alert("Select a student first."); return; }
+    const aId = $("#selAssignment").value;
+    if(!aId){ alert("Select an assignment first."); return; }
+
+    const scoreVal = $("#studentScore").value;
+    if(scoreVal === ""){ alert("Enter a score (or click Set Missing)."); return; }
+    const score = Number(scoreVal);
+    const a = state.assignments.find(x => x.id === aId);
+    if(!a) return;
+    if(!Number.isFinite(score) || score < 0 || score > a.max){
+      alert(`Score must be between 0 and ${a.max}.`);
+      return;
+    }
+    setScore(sid, aId, score);
+    scheduleSave();
+    renderAll();
+  });
+
+  $("#btnSetMissing").addEventListener("click", () => {
+    const sid = state.ui.selectedStudentId;
+    const aId = $("#selAssignment").value;
+    if(!sid || !aId){ alert("Select student and assignment first."); return; }
+    setScore(sid, aId, null);
+    $("#studentScore").value = "";
+    scheduleSave();
+    renderAll();
+  });
+
+  $("#btnClearMissing").addEventListener("click", () => {
+    const sid = state.ui.selectedStudentId;
+    if(!sid){ alert("Select a student first."); return; }
+    if(!confirm("Mark all blank scores for this student as Missing?")) return;
+
+    state.assignments.forEach(a => {
+      const existing = getScore(sid, a.id);
+      if(existing === undefined){
+        setScore(sid, a.id, null);
+      }
+    });
+    scheduleSave();
+    renderAll();
+  });
+
+  $("#btnGradeAll").addEventListener("click", () => {
+    const aId = $("#selAssignment").value;
+    if(!aId){ alert("Select an assignment first."); return; }
+    const a = state.assignments.find(x => x.id === aId);
+    if(!a) return;
+
+    const s = prompt(`Enter a score (0–${a.max}) to apply to ALL students, or type "missing" to set missing:`, "");
+    if(s === null) return;
+    const trimmed = s.trim().toLowerCase();
+    if(trimmed === "missing"){
+      if(!confirm("Set this assignment as Missing for ALL students?")) return;
+      state.students.forEach(stu => setScore(stu.id, aId, null));
+      scheduleSave();
+      renderAll();
+      return;
+    }
+    const score = Number(trimmed);
+    if(!Number.isFinite(score) || score < 0 || score > a.max){
+      alert(`Score must be between 0 and ${a.max}.`);
+      return;
+    }
+    state.students.forEach(stu => setScore(stu.id, aId, score));
+    scheduleSave();
+    renderAll();
+  });
+
+  $("#selAssignment").addEventListener("change", () => {
+    state.ui.selectedAssignmentId = $("#selAssignment").value || null;
+    scheduleSave();
+    syncAssignmentFields();
+    syncStudentScoreField();
+    renderScoreTable();
+  });
+
+  $("#assignmentMax").addEventListener("change", () => {
+    const aId = $("#selAssignment").value;
+    const a = state.assignments.find(x => x.id === aId);
+    if(!a) return;
+    const v = Number($("#assignmentMax").value);
+    if(!Number.isFinite(v) || v<=0){ alert("Max points must be > 0."); syncAssignmentFields(); return; }
+    a.max = v;
+    scheduleSave();
+    renderAll();
+  });
+
+  $("#assignmentWeight").addEventListener("change", () => {
+    const aId = $("#selAssignment").value;
+    const a = state.assignments.find(x => x.id === aId);
+    if(!a) return;
+    const v = Number($("#assignmentWeight").value);
+    if(!Number.isFinite(v) || v<=0){ alert("Weight must be > 0."); syncAssignmentFields(); return; }
+    a.weight = v;
+    scheduleSave();
+    renderAll();
+  });
+
+  function setScore(studentId, assignmentId, value){
+    if(!state.grades[studentId]) state.grades[studentId] = {};
+    state.grades[studentId][assignmentId] = value; // number or null
+  }
+  function getScore(studentId, assignmentId){
+    return state.grades[studentId]?.[assignmentId];
+  }
+
+  function renderAssignments(){
+    const wrap = $("#assignmentList");
+    wrap.innerHTML = "";
+
+    if(!state.assignments.length){
+      wrap.innerHTML = `<div class="small muted">No assignments yet.</div>`;
+      return;
+    }
+
+    const sorted = state.assignments.slice().sort((a,b)=> b.createdAt - a.createdAt);
+
+    sorted.forEach(a => {
+      const div = document.createElement("div");
+      div.className = "studentCard";
+      const totalDone = state.students.reduce((acc, s) => {
+        const sc = getScore(s.id, a.id);
+        return acc + (sc === undefined ? 0 : 1);
+      }, 0);
+      div.innerHTML = `
+        <div style="min-width:0">
+          <div class="name">${escapeHtml(a.title)}</div>
+          <div class="sub muted">Max: <span class="mono">${a.max}</span> • Weight: <span class="mono">${a.weight}</span></div>
+        </div>
+        <div style="margin-left:auto; display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
+          <span class="badge">Scored: <span class="mono">${totalDone}/${state.students.length}</span></span>
+        </div>
+      `;
+      div.addEventListener("click", () => {
+        state.ui.selectedAssignmentId = a.id;
+        scheduleSave();
+        syncAssignmentSelect();
+        syncAssignmentFields();
+        syncStudentScoreField();
+        renderScoreTable();
+      });
+      wrap.appendChild(div);
+    });
+  }
+
+  function syncAssignmentSelect(){
+    const sel = $("#selAssignment");
+    sel.innerHTML = "";
+    state.assignments
+      .slice()
+      .sort((a,b)=> a.createdAt - b.createdAt)
+      .forEach(a => {
+        const opt = document.createElement("option");
+        opt.value = a.id;
+        opt.textContent = a.title;
+        sel.appendChild(opt);
+      });
+
+    const preferred = state.ui.selectedAssignmentId || state.assignments[0]?.id || "";
+    sel.value = preferred;
+    state.ui.selectedAssignmentId = sel.value || null;
+    scheduleSave();
+  }
+
+  function syncAssignmentFields(){
+    const aId = $("#selAssignment").value;
+    const a = state.assignments.find(x => x.id === aId);
+    $("#assignmentMax").value = a ? a.max : "";
+    $("#assignmentWeight").value = a ? a.weight : "";
+  }
+
+  function syncStudentScoreField(){
+    const sid = state.ui.selectedStudentId;
+    const aId = $("#selAssignment").value;
+    if(!sid || !aId){
+      $("#studentScore").value = "";
+      return;
+    }
+    const v = getScore(sid, aId);
+    $("#studentScore").value = (typeof v === "number") ? v : "";
+  }
+
+  function renderScoreTable(){
+    const wrap = $("#scoreTableWrap");
+    const aId = $("#selAssignment").value;
+    if(!aId){
+      wrap.innerHTML = `<div class="small muted">Select an assignment to view scores.</div>`;
+      return;
+    }
+    const a = state.assignments.find(x => x.id === aId);
+    if(!a) return;
+
+    const rows = state.students
+      .slice()
+      .sort((x,y)=> x.name.localeCompare(y.name))
+      .map(s => {
+        const sc = getScore(s.id, aId);
+        const pct = (typeof sc === "number") ? (sc / a.max * 100) : null;
+        const letter = pct == null ? "—" : letterFor(pct);
+        return { s, sc, pct, letter };
+      });
+
+    wrap.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th class="center">Score</th>
+            <th class="center">%</th>
+            <th class="center">Letter</th>
+            <th class="right">Quick edit</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr>
+              <td>
+                <div style="display:flex; gap:10px; align-items:center;">
+                  <div class="avatar" style="width:30px;height:30px;border-radius:10px;">
+                    ${r.s.pic ? `<img alt="" src="${r.s.pic}">` : `<span class="muted tiny">👤</span>`}
+                  </div>
+                  <div>
+                    <div style="font-weight:700">${escapeHtml(r.s.name)}</div>
+                    <div class="tiny muted mono">${escapeHtml(r.s.id)}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="center mono">${r.sc === undefined ? "" : (r.sc === null ? "MISSING" : r.sc)}</td>
+              <td class="center mono">${r.pct==null ? "—" : r.pct.toFixed(1)}</td>
+              <td class="center mono">${r.letter}</td>
+              <td class="right">
+                <button class="ghost" data-act="sel" data-sid="${escapeHtml(r.s.id)}">Select</button>
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+
+    wrap.querySelectorAll('button[data-act="sel"]').forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.ui.selectedStudentId = btn.dataset.sid;
+        scheduleSave();
+        renderAll();
+        setTab(state.ui.activeTab); // keep current tab
+      });
+    });
+  }
+
+  function calcStudentAverage(studentId){
+    // weighted percent average across assignments
+    if(!state.assignments.length) return null;
+    let totalW = 0;
+    let totalPctW = 0;
+    for(const a of state.assignments){
+      const sc = getScore(studentId, a.id);
+      const w = (Number.isFinite(a.weight) && a.weight>0) ? a.weight : 1;
+      let pct = null;
+
+      if(typeof sc === "number"){
+        pct = (sc / a.max) * 100;
+      } else if(sc === null){
+        // missing
+        if(state.options.countMissingAsZero) pct = 0;
+        else pct = null;
+      } else {
+        // undefined (not entered)
+        if(state.options.countMissingAsZero) pct = 0;
+        else pct = null;
+      }
+
+      if(pct == null) continue;
+      totalW += w;
+      totalPctW += pct * w;
+    }
+    if(totalW <= 0) return null;
+    return totalPctW / totalW;
+  }
+
+  function letterFor(pct){
+    const {A,B,C,D} = state.scale;
+    if(pct >= A) return "A";
+    if(pct >= B) return "B";
+    if(pct >= C) return "C";
+    if(pct >= D) return "D";
+    return "F";
+  }
+
+  // ---------- ATTENDANCE ----------
+  $("#btnToday").addEventListener("click", () => {
+    $("#attDate").value = isoToday();
+    renderAttendance();
+  });
+
+  $("#btnApplyBulk").addEventListener("click", () => {
+    const date = $("#attDate").value;
+    const v = $("#attBulk").value;
+    if(!date){ alert("Pick a date first."); return; }
+    if(!v){ alert("Pick a bulk value first."); return; }
+    if(!state.attendance[date]) state.attendance[date] = {};
+    state.students.forEach(s => state.attendance[date][s.id] = v);
+    scheduleSave();
+    renderAttendance();
+  });
+
+  $("#attDate").addEventListener("change", renderAttendance);
+
+  function isoToday(){
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,"0");
+    const day = String(d.getDate()).padStart(2,"0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function nextAtt(code){
+    if(code === "P") return "A";
+    if(code === "A") return "T";
+    return "P";
+  }
+
+  function renderAttendance(){
+    const wrap = $("#attendanceTableWrap");
+    const date = $("#attDate").value;
+    if(!date){
+      wrap.innerHTML = `<div class="small muted">Choose a date to take attendance.</div>`;
+      return;
+    }
+    if(!state.attendance[date]) state.attendance[date] = {};
+    const day = state.attendance[date];
+
+    const rows = state.students.slice().sort((a,b)=> a.name.localeCompare(b.name)).map(s => {
+      const code = day[s.id] || "P";
+      const cls = code==="P" ? "good" : code==="T" ? "warn" : "bad";
+      return { s, code, cls };
+    });
+
+    wrap.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th class="center">Status</th>
+            <th class="right">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr>
+              <td>
+                <div style="display:flex; gap:10px; align-items:center;">
+                  <div class="avatar" style="width:30px;height:30px;border-radius:10px;">
+                    ${r.s.pic ? `<img alt="" src="${r.s.pic}">` : `<span class="muted tiny">👤</span>`}
+                  </div>
+                  <div>
+                    <div style="font-weight:700">${escapeHtml(r.s.name)}</div>
+                    <div class="tiny muted mono">${escapeHtml(r.s.id)}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="center"><span class="badge ${r.cls} mono">${r.code}</span></td>
+              <td class="right">
+                <button class="ghost" data-act="cycle" data-sid="${escapeHtml(r.s.id)}">Cycle</button>
+                <button class="ghost" data-act="select" data-sid="${escapeHtml(r.s.id)}">Select</button>
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+
+    wrap.querySelectorAll('button[data-act="cycle"]').forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sid = btn.dataset.sid;
+        day[sid] = nextAtt(day[sid] || "P");
+        scheduleSave();
+        renderAttendance();
+      });
+    });
+    wrap.querySelectorAll('button[data-act="select"]').forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.ui.selectedStudentId = btn.dataset.sid;
+        scheduleSave();
+        renderAll();
+        setTab("attendance");
+      });
+    });
+  }
+
+  // ---------- REPORTS ----------
+  $("#btnSaveNotes").addEventListener("click", () => {
+    const sid = state.ui.selectedStudentId;
+    if(!sid){ alert("Select a student first."); return; }
+    const s = state.students.find(x => x.id === sid);
+    if(!s) return;
+    s.notes = $("#teacherNotes").value || "";
+    scheduleSave();
+    renderReports();
+    renderAllBadges();
+  });
+
+  $("#btnPrintSelected").addEventListener("click", () => {
+    const sid = state.ui.selectedStudentId;
+    if(!sid){ alert("Select a student first."); return; }
+    const html = reportCardHTML(sid);
+    $("#printArea").innerHTML = `<div class="rc">${html}</div>`;
+    window.print();
+  });
+
+  $("#btnPrintAll").addEventListener("click", () => {
+    const cards = state.students
+      .slice()
+      .sort((a,b)=> a.name.localeCompare(b.name))
+      .map(s => `<div class="rc">${reportCardHTML(s.id)}</div>`)
+      .join("");
+    $("#printArea").innerHTML = cards;
+    window.print();
+  });
+
+  function reportCardHTML(studentId){
+    const s = state.students.find(x => x.id === studentId);
+    if(!s) return "";
+    const avg = calcStudentAverage(studentId);
+    const letter = avg==null ? "—" : letterFor(avg);
+
+    const assignments = state.assignments.slice().sort((a,b)=> a.createdAt - b.createdAt).map(a => {
+      const sc = getScore(studentId, a.id);
+      const pct = (typeof sc === "number") ? (sc/a.max*100) : null;
+      return { a, sc, pct };
+    });
+
+    const attSummary = attendanceSummary(studentId);
+
+    return `
+      <div style="display:flex; gap:12px; align-items:center; margin-bottom:10px;">
+        <div style="width:64px;height:64px;border-radius:16px;border:1px solid #ccc; overflow:hidden; display:grid; place-items:center;">
+          ${s.pic ? `<img alt="" src="${s.pic}" style="width:100%;height:100%;object-fit:cover">` : `<span style="color:#666">👤</span>`}
+        </div>
+        <div style="flex:1">
+          <h2 style="margin:0;">${escapeHtml(s.name)}</h2>
+          <div class="muted" style="color:#555;">Student ID: <span class="mono">${escapeHtml(s.id)}</span></div>
+          <div class="muted" style="color:#555;">Average: <b>${avg==null ? "—" : avg.toFixed(1) + "%"}</b> • Letter: <b>${letter}</b></div>
+        </div>
+        <div style="text-align:right; color:#555;">
+          <div><b>Attendance</b></div>
+          <div class="mono">P ${attSummary.P} • A ${attSummary.A} • T ${attSummary.T}</div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Assignment</th>
+            <th class="center">Score</th>
+            <th class="center">Max</th>
+            <th class="center">%</th>
+            <th class="center">Weight</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${assignments.map(r => `
+            <tr>
+              <td>${escapeHtml(r.a.title)}</td>
+              <td class="center mono">${r.sc === undefined ? "" : (r.sc === null ? "MISSING" : r.sc)}</td>
+              <td class="center mono">${r.a.max}</td>
+              <td class="center mono">${r.pct==null ? "—" : r.pct.toFixed(1)}</td>
+              <td class="center mono">${r.a.weight}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+
+      <div style="margin-top:10px;">
+        <div style="font-weight:700; margin-bottom:6px;">Teacher Notes</div>
+        <div style="border:1px solid #ddd; border-radius:10px; padding:10px; min-height:46px; color:#222;">
+          ${escapeHtml(s.notes || "") || "<span style='color:#666'>—</span>"}
+        </div>
+      </div>
+    `;
+  }
+
+  function attendanceSummary(studentId){
+    const sum = {P:0,A:0,T:0};
+    for(const d of Object.keys(state.attendance)){
+      const code = state.attendance[d]?.[studentId];
+      if(code === "A") sum.A++;
+      else if(code === "T") sum.T++;
+      else if(code === "P") sum.P++;
+    }
+    return sum;
+  }
+
+  function renderReports(){
+    const sid = state.ui.selectedStudentId;
+    const preview = $("#reportPreview");
+    const notes = $("#teacherNotes");
+
+    if(!sid){
+      preview.innerHTML = `<div class="small muted">Select a student to preview report card.</div>`;
+      notes.value = "";
+      return;
+    }
+    const s = state.students.find(x => x.id === sid);
+    notes.value = s?.notes || "";
+    preview.innerHTML = `<div class="panel printable" style="box-shadow:none;"><div class="bd">${reportCardHTML(sid)}</div></div>`;
+  }
+
+  // ---------- SEATING ----------
+  function ensureDesk(){
+    if(!state.seating.teacherDesk) state.seating.teacherDesk = { x: 18, y: 18 };
+  }
+
+  function renderSeatRoster(){
+    const wrap = $("#seatRoster");
+    wrap.innerHTML = "";
+    const sorted = state.students.slice().sort((a,b)=> a.name.localeCompare(b.name));
+    sorted.forEach(s => {
+      const div = document.createElement("div");
+      div.className = "studentCard";
+      div.style.marginBottom = "8px";
+      div.innerHTML = `
+        <div class="avatar" style="width:34px;height:34px;border-radius:12px;">
+          ${s.pic ? `<img alt="" src="${s.pic}">` : `<span class="muted tiny">👤</span>`}
+        </div>
+        <div class="studentMeta">
+          <div class="name">${escapeHtml(s.name)}</div>
+          <div class="sub mono">${escapeHtml(s.id)}</div>
+        </div>
+      `;
+      div.addEventListener("click", () => {
+        state.ui.selectedStudentId = s.id;
+        scheduleSave();
+        renderAll();
+        setTab("seating");
+      });
+      wrap.appendChild(div);
+    });
+  }
+
+  function renderSeating(){
+    ensureDesk();
+    renderSeatRoster();
+
+    const stage = $("#seatStage");
+    stage.innerHTML = "";
+
+    // desk
+    const desk = document.createElement("div");
+    desk.className = "desk";
+    desk.textContent = "TEACHER DESK";
+    desk.style.left = state.seating.teacherDesk.x + "px";
+    desk.style.top = state.seating.teacherDesk.y + "px";
+    stage.appendChild(desk);
+    makeDraggable(desk, (pos) => {
+      state.seating.teacherDesk = pos;
+      scheduleSave();
+    });
+
+    // students
+    state.students.forEach((s, idx) => {
+      const pos = state.seating.seats[s.id] || null;
+      if(!pos) return; // not placed yet
+      const seat = document.createElement("div");
+      seat.className = "seat";
+      seat.style.left = pos.x + "px";
+      seat.style.top = pos.y + "px";
+      seat.innerHTML = `
+        <div class="miniAva">${s.pic ? `<img alt="" src="${s.pic}">` : ""}</div>
+        <div style="min-width:0">
+          <div class="nm">${escapeHtml(s.name)}</div>
+          <div class="id mono">${escapeHtml(s.id)}</div>
+        </div>
+      `;
+      seat.addEventListener("dblclick", () => openStudentModal(s.id));
+      seat.addEventListener("click", () => {
+        state.ui.selectedStudentId = s.id;
+        scheduleSave();
+        renderAllBadges();
+      });
+      stage.appendChild(seat);
+      makeDraggable(seat, (p) => {
+        state.seating.seats[s.id] = p;
+        scheduleSave();
+      });
+    });
+  }
+
+  $("#btnSeatAuto").addEventListener("click", () => {
+    const stage = $("#seatStage");
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    const pad = 16;
+    const cols = Math.max(2, Math.floor((w - pad*2) / 160));
+    let r = 0, c = 0;
+    const sorted = state.students.slice().sort((a,b)=> a.name.localeCompare(b.name));
+    sorted.forEach((s, i) => {
+      const x = pad + c * 160;
+      const y = 110 + r * 86;
+      state.seating.seats[s.id] = { x: clamp(x, 0, w-150), y: clamp(y, 0, h-70) };
+      c++;
+      if(c >= cols){ c = 0; r++; }
+    });
+    scheduleSave();
+    renderSeating();
+  });
+
+  $("#btnSeatReset").addEventListener("click", () => {
+    if(!confirm("Reset seating layout?")) return;
+    state.seating.seats = {};
+    state.seating.teacherDesk = { x: 18, y: 18 };
+    scheduleSave();
+    renderSeating();
+  });
+
+  function makeDraggable(el, onMove){
+    let dragging = false;
+    let startX=0, startY=0, origX=0, origY=0;
+
+    const stage = $("#seatStage");
+    const bounds = () => ({
+      maxX: stage.clientWidth - el.offsetWidth,
+      maxY: stage.clientHeight - el.offsetHeight
+    });
+
+    el.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      el.setPointerCapture(e.pointerId);
+      startX = e.clientX; startY = e.clientY;
+      origX = parseFloat(el.style.left || "0");
+      origY = parseFloat(el.style.top || "0");
+      el.style.cursor = "grabbing";
+    });
+
+    el.addEventListener("pointermove", (e) => {
+      if(!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      const b = bounds();
+      const x = clamp(origX + dx, 0, b.maxX);
+      const y = clamp(origY + dy, 0, b.maxY);
+      el.style.left = x + "px";
+      el.style.top  = y + "px";
+      onMove({x, y});
+    });
+
+    el.addEventListener("pointerup", () => {
+      dragging = false;
+      el.style.cursor = "grab";
+    });
+
+    el.addEventListener("pointercancel", () => {
+      dragging = false;
+      el.style.cursor = "grab";
+    });
+  }
+
+  function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+  // ---------- SETTINGS ----------
+  $("#scaleA").value = state.scale.A;
+  $("#scaleB").value = state.scale.B;
+  $("#scaleC").value = state.scale.C;
+  $("#scaleD").value = state.scale.D;
+
+  $("#optCountMissingAsZero").checked = !!state.options.countMissingAsZero;
+
+  $("#btnSaveScale").addEventListener("click", () => {
+    const A = Number($("#scaleA").value);
+    const B = Number($("#scaleB").value);
+    const C = Number($("#scaleC").value);
+    const D = Number($("#scaleD").value);
+    if([A,B,C,D].some(x => !Number.isFinite(x))){
+      alert("Scale values must be numbers.");
+      return;
+    }
+    // basic sanity
+    if(!(A>B && B>C && C>D)){
+      alert("Scale should descend: A > B > C > D.");
+      return;
+    }
+    state.scale = {A,B,C,D};
+    scheduleSave();
+    renderAll();
+  });
+
+  $("#optCountMissingAsZero").addEventListener("change", () => {
+    state.options.countMissingAsZero = $("#optCountMissingAsZero").checked;
+    scheduleSave();
+    renderAll();
+  });
+
+  $("#btnWipeData").addEventListener("click", () => {
+    if(confirm("Wipe ALL data and reset to defaults?")){
+      localStorage.removeItem(KEY);
+      state = defaultState();
+      state.auth.loggedIn = true; // keep them in
+      scheduleSave();
+      renderAll();
+    }
+  });
+
+  // ---------- EXPORT / IMPORT ----------
+  $("#btnExport").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `classroom_portal_backup_${isoToday()}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  $("#btnImport").addEventListener("click", () => {
+    const inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = "application/json";
+    inp.addEventListener("change", async () => {
+      const f = inp.files && inp.files[0];
+      if(!f) return;
+      try{
+        const text = await f.text();
+        const obj = JSON.parse(text);
+        // light validation
+        if(!obj || typeof obj !== "object" || !Array.isArray(obj.students) || !Array.isArray(obj.assignments)){
+          alert("That file doesn't look like a valid backup.");
+          return;
+        }
+        if(!confirm("Importing will overwrite current data. Continue?")) return;
+        state = obj;
+        state.auth = state.auth || {loggedIn:true};
+        state.auth.loggedIn = true;
+        scheduleSave();
+        renderAll();
+      }catch(e){
+        alert("Could not import: " + e.message);
+      }
+    });
+    inp.click();
+  });
+
+  // ---------- RENDER ALL ----------
+  function renderAllBadges(){
+    const sid = state.ui.selectedStudentId;
+    const badge = $("#selStudentBadge");
+    const avgBadge = $("#avgBadge");
+    const letterBadge = $("#letterBadge");
+
+    if(!sid){
+      badge.textContent = "No student selected";
+      avgBadge.textContent = "Avg: —";
+      letterBadge.textContent = "Letter: —";
+      badge.className = "badge";
+      avgBadge.className = "badge";
+      letterBadge.className = "badge";
+      return;
+    }
+    const s = state.students.find(x => x.id === sid);
+    badge.textContent = s ? `${s.name} (${s.id})` : sid;
+    const avg = calcStudentAverage(sid);
+    const letter = avg==null ? "—" : letterFor(avg);
+
+    avgBadge.textContent = `Avg: ${avg==null ? "—" : avg.toFixed(1)+"%"}`;
+    letterBadge.textContent = `Letter: ${letter}`;
+
+    const cls = avg==null ? "" : (avg>=state.scale.A ? "good" : avg>=state.scale.C ? "warn" : "bad");
+    avgBadge.className = "badge " + cls;
+    letterBadge.className = "badge " + cls;
+  }
+
+  function renderAll(){
+    renderStudents();
+
+    // assignment select
+    syncAssignmentSelect();
+    syncAssignmentFields();
+
+    // default date for attendance
+    if(!$("#attDate").value) $("#attDate").value = isoToday();
+
+    renderAssignments();
+    syncStudentScoreField();
+    renderScoreTable();
+    renderAllBadges();
+
+    // if reports tab open, refresh preview/notes
+    if(state.ui.activeTab === "reports") renderReports();
+  }
+
+  // ---------- UTIL ----------
+  async function fileToDataUrl(file){
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result));
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+
+  // ---------- BOOT ----------
+  // Ensure grades container exists
+  state.students.forEach(s => { if(!state.grades[s.id]) state.grades[s.id] = state.grades[s.id] || {}; });
+
+  // Init login state
+  if(state.auth?.loggedIn){
+    showApp();
+  } else {
+    showLogin("");
+  }
+
+  // Initialize tab
+  setTab(state.ui.activeTab || "grades");
+
+})();
+</script>
+</body>
+</html>
